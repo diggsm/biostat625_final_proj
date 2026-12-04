@@ -1,0 +1,25 @@
+---
+title: "Final Report Title Here"
+output: 
+  html_document:
+    css: styles.css
+author: "Albert Wilson & Marissa Diggs"
+date: "`r Sys.Date()`"
+bibliography: references.bib
+---
+
+# Abstract
+
+# Introduction
+
+Some sample text [@jones2018].
+
+# Methods
+
+# Results
+
+# Discussion
+
+**Author Contributions:**
+
+# References

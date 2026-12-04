@@ -1,0 +1,17 @@
+/* Body text */
+body {
+  font-family: "Arial", sans-serif;
+  font-size: 12px;
+}
+
+/* Document Title */
+h1.title {
+  font-family: "Arial", sans-serif;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* Headers */
+h1 { font-size: 18px; font-family: "Arial", sans-serif; font-weight: bold;}
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
