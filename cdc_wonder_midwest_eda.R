@@ -162,7 +162,8 @@ crude_fig <- function(map_data, states, years_label) {
     ggplot() + 
     geom_sf(aes(fill = `Crude Rate`), color = "white", linewidth = 0.2) +
     scale_fill_viridis_c(
-      na.value = "gray", name = "Crude Rate\nof Overdose-\nRelated Death"
+      na.value = "gray", name = "Crude Rate\nof Overdose-\nRelated Death",
+      limits = c(0, max(map_data_20_24$`Crude Rate`, na.rm = T))
     ) +
     geom_sf(
       data = states,
@@ -262,6 +263,9 @@ fit_18_24 <- stan_car(Deaths ~ offset(log(Population)),
                       data = map_data_18_24,
                       car_parts = cars_24,
                       family = poisson(),
+                      # Setting chains and cores to 4 for parallelization
+                      chains = 4,
+                      cores = 4,
                       iter = 2000, # number of MCMC samples
                       quiet = TRUE) # to silence printing
 
@@ -270,6 +274,9 @@ fit_15_19 <- stan_car(Deaths ~ offset(log(Population)),
                       data = map_data_15_19,
                       car_parts = cars_19,
                       family = poisson(),
+                      # Setting chains and cores to 4 for parallelization
+                      chains = 4,
+                      cores = 4,
                       iter = 2000, # number of MCMC samples
                       quiet = TRUE) # to silence printing
 
@@ -278,6 +285,9 @@ fit_20_24 <- stan_car(Deaths ~ offset(log(Population)),
                       data = map_data_20_24,
                       car_parts = cars_24,
                       family = poisson(),
+                      # Setting chains and cores to 4 for parallelization
+                      chains = 4,
+                      cores = 4,
                       iter = 2000, # number of MCMC samples
                       quiet = TRUE) # to silence printing
 
@@ -311,8 +321,8 @@ pred_fig <- function(pred_map_data, states, years_label) {
     theme_void() +
     scale_fill_viridis_c(
       na.value = "gray", 
-      name = "Predicted \nCrude Rate"
-      # limits = c(0, 120)
+      name = "Predicted \nCrude Rate",
+      limits = c(0, max(pred_map_data_20_24$mean, na.rm = T)*100000)
     ) +
     labs(title = paste("Overdose-Related Deaths by County between", years_label))
 }
@@ -437,8 +447,10 @@ lisa_fig(results_18_24, mid_states24, "2018-2024")
 lisa_fig(results_15_19, mid_states19, "2015-2019")
 lisa_fig(results_20_24, mid_states24, "2020-2024")
 
-# Optional - Save Results
-# saveRDS(results_18_24, here(data_path, "results_18_24.rds"))
-# saveRDS(results_15_19, here(data_path, "results_15_19.rds"))
-# saveRDS(results_20_24, here(data_path, "results_20_24.rds"))
+
+#### Save Results ####
+
+saveRDS(results_18_24, here(data_path, "results_18_24.rds"))
+saveRDS(results_15_19, here(data_path, "results_15_19.rds"))
+saveRDS(results_20_24, here(data_path, "results_20_24.rds"))
 
