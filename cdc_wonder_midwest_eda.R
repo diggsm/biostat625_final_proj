@@ -450,7 +450,13 @@ lisa_fig(results_20_24, mid_states24, "2020-2024")
 
 #### Save Results ####
 
+# Overall results
 saveRDS(results_18_24, here(data_path, "results_18_24.rds"))
 saveRDS(results_15_19, here(data_path, "results_15_19.rds"))
 saveRDS(results_20_24, here(data_path, "results_20_24.rds"))
+
+# Global Moran's I
+saveRDS(g_moran_i_18_24, here(data_path, "g_moran_i_18_24.rds"))
+saveRDS(g_moran_i_15_19, here(data_path, "g_moran_i_15_19.rds"))
+saveRDS(g_moran_i_20_24, here(data_path, "g_moran_i_20_24.rds"))
 
