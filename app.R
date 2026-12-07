@@ -15,30 +15,37 @@ data_path <- auth$data_path
 
 #### Read in data ####
 
-results_18_24 <- readRDS(here(data_path, "results_18_24.rds"))
+# Main results
 results_15_19 <- readRDS(here(data_path, "results_15_19.rds"))
 results_20_24 <- readRDS(here(data_path, "results_20_24.rds"))
 
+# Global Moran's I
+g_moran_15_19 <- readRDS(here(data_path, "g_moran_i_15_19.rds"))
+g_moran_20_24 <- readRDS(here(data_path, "g_moran_i_20_24.rds"))
+
+# Bind results data
 results <- bind_rows(
   list(
-    "2018-2024" = results_18_24, 
     "2015-2019" = results_15_19, 
     "2020-2024" = results_20_24
   ),
   .id = "years"
 )
 
+# Process data
 results <- results |> 
   mutate(
     mean_per_100k = mean*100000,
     metric = `Crude.Rate`
   )
 
+# Get midwest states
 mid_states24 <- states(cb = T, year = 2024) |> 
   filter(NAME %in% unique(results$State))
 mid_states19 <- states(cb = T, year = 2019) |> 
   filter(NAME %in% unique(results$State))
 
+#### Spatial Analysis ####
 
 #### UI ####
 
@@ -47,12 +54,21 @@ ui <- page_fluid(
     title = "A Spatial Analysis of Overdose Deaths in the U.S. Midwest",
     id = "page",
     theme = bs_theme(bootswatch = "flatly", version = 5),
+    tags$head(
+      tags$style(HTML("
+      body {
+        background-color: #f4f6f9;
+      }
+      .sidebar { background-color: #ffffff !important;
+                   color: black !important;}
+    "))
+    ),
     
     ##### Sidebar #####
     
     sidebar = sidebar(
       open = "always",
-      width = "275px",
+      width = "250px",
       title = "Inputs",
       
       conditionalPanel(
@@ -61,8 +77,8 @@ ui <- page_fluid(
         radioButtons(
           "years", 
           label = "Time Frame",
-          choices = c("2018-2024", "2015-2019", "2020-2024"), 
-          selected = "2018-2024"
+          choices = c("2015-2019", "2020-2024"), 
+          selected = "2015-2019"
         ),
         # Input: Disease
         pickerInput(
@@ -97,12 +113,24 @@ ui <- page_fluid(
     nav_panel(
       "Home",
       value = "main_panel",
-      # Figure
-      card(plotOutput("map_fig"))
+      layout_columns(
+        col_widths = c(8, 4),
+        # Figure
+        card(plotOutput("map_fig")),
+        layout_columns(
+          col_widths = c(12, 12),
+          # Spatial Analysis Results Summary
+          card(
+            card_header("Global Moran's I for Midwest Region:"),
+            htmlOutput("results")
+          ),
+          card(
+            card_header("Top 5 Counties by Crude Overdose Death Rate (per 100,000)"),
+            tableOutput("tbl")
+          )
+        )
+      )
     )
-    
-    ##### Other Panels #####
-    # Could add a section to display global moran's I results?
   )
 )
 
@@ -129,7 +157,7 @@ server <- function(input, output, session) {
   
   # Version of midwest states
   mid_states <- reactive({
-    if (input$years %in% c("2018-2024", "2020-2024")) {
+    if (input$years == "2020-2024") {
       mid_states24
     } else if (input$years == "2015-2019") {
       mid_states19
@@ -175,7 +203,7 @@ server <- function(input, output, session) {
       p <- p +
         scale_fill_viridis_c(
           na.value = "gray",
-          name = "Observed Crude \nOverdose Rates",
+          name = "Observed Crude \nOverdose \nDeath Rates\n(per 100,000)",
           limits = c(0, max_rate())
         )
     }
@@ -184,7 +212,7 @@ server <- function(input, output, session) {
       p <- p +
         scale_fill_viridis_c(
           na.value = "gray",
-          name = "Predicted Crude \nOverdose Rates",
+          name = "Predicted Crude \nOverdose \nDeath Rates\n(per 100,000)",
           limits = c(0, max_rate())
         )
     }
@@ -199,6 +227,64 @@ server <- function(input, output, session) {
     }
     p
   })
+  
+  # Global Moran's I results to display
+  g_moran_summary <- reactive({
+    
+    if (input$metric == "Observed Data") {
+      "A Global Moran's I statistic was not calculated using the observed data due to high rates of data suppression."
+    } else if (input$metric == "Predicted Data" & input$years == "2015-2019") {
+      HTML(paste0(
+        "Z Statistic: ", round(g_moran_15_19$statistic, 2), "<br>",
+        "P-value: ", round(g_moran_15_19$p.value, 4)
+      ))
+    } else if (input$metric == "Predicted Data" & input$years == "2020-2024")  {
+      HTML(paste0(
+        "Z Statistic: ", round(g_moran_20_24$statistic, 2), "<br>",
+        "P-value: ", round(g_moran_20_24$p.value, 4)
+      ))
+    } else if (input$metric == "LISA Analysis") {
+      "A Global Moran's I statistic is not available for the LISA analysis data."
+    }
+  })
+  
+  # Top Counties
+  tbl_data <- reactive({
+    tbl_interim <- results_filtered() |> 
+      as_tibble() |> 
+      filter(State %in% states_selected()) |> 
+      mutate(State = state.abb[match(State, state.name)])
+    
+    if (input$metric == "Observed Data") {
+      tbl_interim |> 
+        arrange(desc(Crude.Rate)) |> 
+        rename(`Crude Obs. Rate` = Crude.Rate) |> 
+        select(State, County, `Crude Obs. Rate`) |> 
+        head(5)
+    } else if (input$metric == "Predicted Data") {
+      tbl_interim |> 
+        arrange(desc(mean_per_100k)) |> 
+        rename(`Crude Pred. Rate` = mean_per_100k) |> 
+        select(State, County, `Crude Pred. Rate`) |> 
+        head(5)
+    } else if (input$metric == "LISA Analysis") {
+      tbl_interim |> 
+      arrange(desc(mean_per_100k)) |> 
+        rename(`Crude Pred. Rate` = mean_per_100k) |> 
+        select(State, County, `Crude Pred. Rate`) |> 
+        head(5)
+    }
+  })
+  
+  # Results Summary
+  output$results <- renderUI({
+    g_moran_summary()
+  })
+  
+  # Table
+  output$tbl <- renderTable({
+    tbl_data()
+  }, rownames = TRUE)
   
 }
 
