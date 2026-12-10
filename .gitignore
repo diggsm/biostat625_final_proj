@@ -19,3 +19,6 @@
 
 # auth.yaml files
 auth.yaml
+
+# macOS files
+.DS_Store
