@@ -18,7 +18,7 @@ library(spdep)
 # pak::pak("connordonegan/geostan")
 library(geostan)
 
-i_am("cdc_wonder_eda.R")
+# i_am("cdc_wonder_eda.R")
 
 # Path to data in my Dropbox
 data_path <- yaml::read_yaml(here("auth.yaml"))
