@@ -3,23 +3,110 @@ title: "Final Report Title Here"
 output: 
   html_document:
     css: styles.css
-author: "Albert Wilson & Marissa Diggs"
+author: "Marissa Diggs"
 date: "`r Sys.Date()`"
 bibliography: references.bib
 ---
 
+**Check verb tense throughout**
+
 # Abstract
+
+Drug-related overdoses are a major public health challenge and one of the leading causes of accidental death in the United States. Drivers of overdose-related deaths, such as prescribing practices and sociodemographic risk factors, often exhibit spatial heterogeneity, which can lead to geospatial clustering of high- and low-rates of overdose-related deaths. This study leverages spatial epidemiology analysis methods to explore drug-related overdose deaths in the Midwest between 2015-2019 and 2020-2024. Results indicate moderate clustering of overdose-related deaths at the county level and reveal regional hot and cold spots that may help to guide local overdose prevention interventions.
 
 # Introduction
 
-Some sample text [@jones2018].
+Drug overdose is one of the leading causes of accidental death in the United States and represents a significant public health challenge [@garnett2026]. Rates of overdose-related death have been steadily climbing since 2014, particularly among men, a trend that has been attributed to a rise in illicit use of the synthetic opioid, fentanyl [@post2025]. Studies have established that drug-related overdose deaths can exhibit spatial clustering [@jones2018]. Heterogeneity in region-specific risk factors such as young population age, high prevalence of poverty and unemployment, and potentially inappropriate pain medication prescribing practices, may all contribute local hot- and cold-spots with respect to drug-related overdose [@flores2020; @haffajee2019].
+
+A notable spike in overdose mortality rates occurred between 2019 to 2023, coinciding with the start of the COVID-19 pandemic which brought on significant social and economic disruption [@garnett2026]. Studying changes in drug overdose patterns around the time of the COVID-19 pandemic can help to elucidate the impact of the pandemic on the ongoing overdose epidemic. Furthermore, understanding whether clusters of drug overdoses exist–and the locations of such clusters–can aid public health professionals in designing targeted interventions, understanding location-specific drivers of overdose, and making strategic investments in the highest need areas to mitigate the drug overdose epidemic.
+
+This study explores geospatial patterns of drug-related overdose mortality within the U.S. Midwest region between 2015-2019 and 2020-2024. Leveraging spatial epidemiological analysis methods, this study investigates region-wide and county-specific changes in overdose mortality and (explores potential predictors of county-level changes before and after the COVID-19 pandemic onset?).
 
 # Methods
 
+This analysis explores overdose-related death data queried from the U.S. Centers for Disease Control and Prevention Wide-ranging Online Data for Epidemiologic Research (CDC WONDER) database. Deaths that included the following International Classification of Diseases, 10th Revision (ICD-10) codes for underlying cause of death were queried: X40–X45 (Accidental Drug-Related Death), X60–X65 (Drug-Related Suicide), X85 (Drug-Related Homicide), and Y10–Y15 (Drug-Related Death with Unknown Intent). The queried data was grouped by state and county and filtered to census region 2 (Midwest). Two 5-year time periods were chosen, 2015-2019 or 2020-2024, to straddle the onset of the COVID-19 pandemic. County death counts between 1-9 were suppressed by CDC WONDER due to confidentiality constraints.
+
+Descriptive analyses were conducted to explore observed overdose mortality rates across states and counties, compare the 2015-2019 and 2020-2024 time periods, and quantify rates of data suppression. To predict crude overdose death rates by county, a Bayesian spatial Poisson model with a population offset and conditional autoregressive term was fit to the death counts from CDC WONDER. This model was fit using `stan_car` from the `geostan` package. The model was supplied with a spatial connectivity matrix that defined how the counties were connected, and the data censoring point was set to 9. The underlying model was fit in Stan using four Monte Carlo Markov Chains each with 2000 iterations to explore the posterior distribution. To improve computational efficiency, the four chains were run in parallel across 4 cores. R-hat was used to confirm chain convergence. County-level crude overdose rates per 100,000 individuals were calculated from the model prediction.
+
+To test whether the model-predicted crude overdose rates exhibit spatial clustering across the Midwest region, Global Moran's I was calculated. A positive Z-score and statistically significant p-value would indicate that counties with high overdose rates are spatially clustered and counties with low overdose rates are spatially clustered, more so than would be expected from a random spatial distribution [@moran1950]. The Local Indicators of Spatial Association (LISA) analysis method was applied to identify counties comprising hotspots, coldspots, and outliers. Following this method, Anselin's Local Moran's I was calculated to measure the magnitude of correlation between each county and its neighboring counties. Counties with a statistically-significant Anselin's Local Moran's I (p < 0.05) were then classified into one of four categories: High-High (counties with high rates surrounded by other counties with high rates, i.e. hot spots), Low-Low (counties with low rates surrounded by counties with low rates, i.e. cold spots), High-Low (outliers), and Low-High (outliers).
+
+An exploratory analysis investigated whether a set of county-level sociodemographic factors predicted county shift toward hotter or colder LISA categories using logistic regression. County-level sociodemographic factors were selected *a priori* based on relevant literature [@monnat2018; @olfson2023] and include Gini's income inequality index, percent of the population living below the poverty line, percent of the population that is uninsured, percent of the population that is unemployed, and percent of the population living alone. This data was queried from the 2019 5-year American Community Survey (ACS5). A hotter shift was defined as a county moving from Low-Low to any higher category (Low-High, High-Low, or High-High), Low-High to High-High, or High-Low to High-High between 2015-2019 and 2020-2024. A colder shift was defined as a county moving from High-High to any lower category (High-Low, Low-High, or Low-Low), High-Low to Low-Low, or Low-High to Low-Low between 2015-2019 and 2020-2024.
+
+Statistical significance was interpreted as p < 0.05 throughout. All statistical analyses were performed using R Statistical Software version 4.5.2.
+
 # Results
+
+This analysis included 173,641 overdose-related deaths across 1,055 Midwestern counties and 12 states (Illinois, Indiana, Iowa, Kansas, Michigan, Minnesota, Missouri, Nebraska, North Dakota, Ohio, South Dakota, Wisconsin). Between 2015-2019, there were 74,935 deaths, and between 2020-2024, there were 98,706 deaths. Death count data was suppressed for 37.0% (N=390) and 33.7% (N=359) of counties for each time period, respectively. The median (Q1, Q3) crude overdose death rate per 100,000 was 15.9 (10.3, 23.0) for the 2015-2019 period and 19.7 (13.5, 28.7) for the 2020-2024 period.
+
+The crude overdose-related mortality rates per 100,000 by county for 2015-2019 and 2020-2024 are presented in **Figures 1A and 1B**. Between 2015-2019, the three states with the highest average overdose mortality rates were Ohio (30.7 per 100,000), Indiana (24.1 per 100,000), and Michigan (20.0 per 100,000) (**Supplemental Table 1**). In 2020-2024, these states were Ohio (36.6 per 100,000), Indiana (30.7 per 100,000), and Missouri (26.3 per 100,000). Among counties with data available for both time periods, 70.9% (N=428) of counties saw an increase in overdose-related mortality in the latter period, and average overdose-related mortality rates increased in all states. The states that experienced the largest increases in overdose rates were North Dakota (8.2 per 100,000), Wisconsin (7.7 per 100,000), and Indiana (6.6 per 100,000). The average overdose mortality rate increase at the county level was 5.1 per 100,000 individuals.
+
+<center>**Figure 1. Observed Crude Overdose Mortality Rates per 100,000 by Midwest County**</center>
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/fig1.png)
+Fitting a Bayesian spatial Poisson model to the overdose death counts resulted in crude overdose mortality rate predictions for all counties across both time periods (**Figures 2A and 2B**). Each model took approximately 41 seconds to run. This time was reduced to 24 seconds after running the four chains in parallel across four cores. $\hat{R}$ estimates were all < 1.005 for both models, indicating that the chains have mixed well. 
+
+<center>**Figure 2. Model-Predicted Crude Overdose Mortality Rates per 100,000 by Midwest County**</center>
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/fig2.png)
+
+The median (Q1, Q3) model-predicted crude overdose mortality rate per 100,000 was 11.8 (8.0, 18.2) for the 2015-2019 period and 15.7 (10.5, 22.8) for the 2020-2024 period. 85.9% (N=906) counties saw an increase in their crude overdose mortality rate with an average increase of 4.4 per 100,000. The ranking of states by average overdose mortality rate was similar for the model-predicted data (**Supplemental Table 2**). The model residuals (calculated as the difference between the model-predicted crude overdose rates and the observed crude overdose rates) were slightly right-skewed with a mean of 0.46 per 100,000 and a median (Q1, Q3) of -0.03 (-0.65, 1.06) per 100,000 for the 2015-2019 period. The distribution of residuals was similar for the 2020-2024 period. The model tended to overpredict crude overdose rates in North Dakota, South Dakota, and Nebraska where the median residuals were 7.2, 5.9, and 4.6 per 100,000 for the 2015-2019 period (**Supplemental Table 3**). Model overprediction was slightly larger in these states for the 2020-2024 period. For counties with zero overdoses, the model predicted crude overdose rates between 4 and 22 per 100,000 (**Supplemental Figure 1**). Model residuals approached 0 for counties with larger populations (**Supplemental Figure 2**). 
+
+<center>**Figure 3. LISA Analysis Results by Midwest County**</center>
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/fig3.png)
+
+For the 2015-2019 period, the Global Moran's I statistic was 0.748 (Z-statistic = 40.8, p-value < 0.001), indicating positive spatial clustering of overdose mortality rates across the Midwest region. Clustering in the 2020-2024 period was slightly weaker though still  statistically significant (Global Moran's I = 0.598, Z-statistic = 32.7, p-value < 0.001). Results of the LISA analysis are presented in **Figures 3A and 3B**. In the 2015-2019 period, there is a multi-state cluster of Low-Low and Low-High counties across Kansas, Nebraska, South Dakota, Iowa, and Minnesota. There are three are clusters of High-High and High-Low counties spanning (1) Missouri and Illinois, (2) Indiana and southwestern Ohio, and (3) Michigan and northeastern Ohio. Comparing the 2015-2019 and 2020-2024 periods, 78% (N=49) of counties that were Low-High shifted to Low-Low and 73% (N=55) of counties that were High-Low shifted to High-High (**Supplemental Table 1**). The majority of counties that were High-High and Low-Low did not change between the two time periods (76% (N=48) and 76% (N=60), respectively). Overall, among counties with a statistically significant Anselin's Local Moran's I, 51% (N=57) shifted to a hotter LISA category and 46% (N=51) shifted to a colder LISA category.
+
+Two logistic regression models were fit to predict LISA category shifts based on county-level sociodemographic factors, the results of which are presented in **Table 1**. Statistically significant factors that predicted a colder shift were Gini's income inequality index, percent of the population that is unemployed, and county population. Adjusting for all other model predictors, a 1 percentage point increase in Gini's income inequality index was associated with a 49% (95% CI: 7%, 128%) higher odds of a cold shift (p = 0.04), a 1 percentage point increase in the percent of the population unemployed was associated with a 64% (95% CI: -84%, -40%) lower odds of a cold shift (p = 0.002), and a 10,000 person increase in the county population size was associated with an 11% (95% CI: -20%, -3%) lower odds of a cold shift (p = 0.02). In the model that predicted a hotter shift, the only statistically significant covariate was the percent of the population that was unemployed. A 1 percentage point increase in the percent unemployed was associated with a 143% (95% CI: 57%, 342%) higher odds of a hotter shift (p < 0.001), adjusting for all other model predictors.
+
+<center>**Table 1. Predictive Modeling Results for Colder (Left) and Hotter (Right) County Shift**</center>
+
+:::: {style="display: flex; justify-content: center; gap: 20px;"}
+
+::: {}
+
+|Characteristic                     |   OR   |     95% CI     |   p-value   |
+|:----------------------------------|:------:|:--------------:|:-----------:|
+|Gini's Income Inequality Index (%) |  1.49  |   1.07, 2.28   |  **0.035**  |
+|Percent Living Below Poverty Line  |  1.00  |   0.72, 1.40   |    >0.9     |
+|Percent Uninsured                  |  0.71  |   0.34, 2.19   |     0.4     |
+|Percent Unemployed                 |  0.36  |   0.16, 0.60   |  **0.002**  |
+|Percent Living Alone               |  0.96  |   0.74, 1.25   |     0.8     |
+|Population (10,000s)               |  0.89  |   0.80, 0.97   |  **0.024**  |
+
+:::
+
+::: {}
+
+|Characteristic                     |   OR   |     95% CI     |   p-value   |
+|:----------------------------------|:------:|:--------------:|:-----------:|
+|Gini's Income Inequality Index (%) |  0.77  |   0.56, 1.02   |    0.087    |
+|Percent Living Below Poverty Line  |  1.05  |   0.78, 1.42   |     0.7     |
+|Percent Uninsured                  |  1.30  |   0.47, 2.62   |     0.5     |
+|Percent Unemployed                 |  2.43  |   1.57, 4.42   | **<0.001**  |
+|Percent Living Alone               |  0.92  |   0.74, 1.13   |     0.4     |
+|Population (10,000s)               |  1.03  |   1.01, 1.07   |    0.054    |
+
+:::
+
+::::
 
 # Discussion
 
+This analysis explored whether drug-related overdose deaths in the Midwest exhibit geospatial clustering by county, comparing two 5-year periods that span the onset of the COVID-19 pandemic. Drug-related overdose death rates increased overall from 2015-2019 to 2020-2024. Results indicated statistically significant geospatial clustering of overdose deaths, with a large cold-spot spanning multiple west-Midwestern states and several hot-spots in the east-Midwest area. Between 2015-2019 and 2020-2024, cold-spot clusters tended to become colder, whereas hot-spot clusters tended to become hotter. Income inequality, prevalence of unemployment, and population size predicted county shifts toward colder categorizations, whereas prevalence of unemployment was the only factor to predict county shifts toward hotter categorizations.
+
+The finding that drug-related overdose mortality increased in the years following the onset of the COVID-19 pandemic aligns with other published studies. The COVID-19 pandemic brought on substantial disruptions to social structures, the economy, and the healthcare sector, which likely exacerbated an already-growing drug-overdose crisis. Social isolation and increases in mental health conditions, such as anxiety and depression, may have led to increases in substance use and misuse as methods of coping [@fisicaro2024]. In addition, barriers to accessing prescribed pain-management medications may have pushed individuals toward illicit substances or drug diversion [@haley2020]. This report adds further evidence to the impact of overdose-prevention and the importance of sustaining these public health programs.
+
+Spatial analyses revealed multiple hot and cold clusters of overdose-related deaths in both time periods. Specifically, a large cold spot in the west-Midwest and multiple hot spots in the east-Midwest were identified. The use of model-predicted overdose rates facilitated the identification of the cold spot, which was comprised of many counties whose death counts were suppressed by CDC WONDER. Understanding the presence and locations of overdose clusters can guide public health practitioners in designing locally-targeted overdose-prevention program, as well as highlight the impact of region-specific risk and protective factors.
+
+Between 2015-2019 and 2020-2024, LISA analysis suggested that counties in the cold spot cluster shifted colder and counties in the hot spot clusters shifted hotter. The intensification of the overdose epidemic in Ohio and Indiana has been previously reported [@vieson2021; @glober2020]. One such study attributed this increase to a diversion of public health resources from substance use disorder treatments and recovery services to the COVID-19 pandemic [@vieson2021]. Predicted modeling suggested that increased income inequality, higher unemployment, and smaller county populations were predicted of shifts toward colder LISA categorizations. The effect of unemployment in this model was unexpected; however, as cold shifts occurred primarily in smaller counties in the west-Midwest, this may be an area-specific association that does not generalizable across all Midwest counties. In contrast, higher unemployment was the only significant predictor of a shift toward a hotter LISA categorization among the predictors considered in the model. Further research is needed to explore a broader set of predictors. Qualitative studies of the counties comprising hot and cold spots, including local overdose-prevention programs, may also be informative.
+
+This analysis has a few notable limitations. First, the model-predicted overdose rates have some margin of error. Model overprediction was particularly large for counties where zero overdose deaths were observed. This is likely due to the Bayesian model's tendency to pull estimates toward the mean, i.e. shrinkage. Model predictions tended to be better for counties with larger populations. Second, inclusion of predictors in the Bayesian spatial Poisson model was not attempted. Whether the inclusion of predictors improves model prediction could be explored in follow-up analyses. Visual inspection of the observed and model-predicted overdose rates mapped by county confirmed that geographic trends were generally similar across the two data sources. Lastly, it is important to note that a significant driver of overdose deaths is opioid use. This analysis did not explore opioid-specific overdose deaths due to small counts. However, future studies could focus on this area, as well as incorporate data on local opioid prescribing practices which is likely to contribute to geospatial patterns.
+  
+The results of this analysis are important for policy makers who play a role in designing overdose-preventative public health policies. Sustained investment in overdose prevention, harm reduction, substance use disorder recovery programs is critical to ensure overdose rates across the Midwest decline to pre-pandemic levels. In addition, spatial analysis methods can be a valuable tool for understanding region-specific public health needs and strategically directing public health resources.
+
+
 **Author Contributions:**
+All analyses and results presented in this report were created by Marissa Diggs.
+
+**Generative AI Disclosure:**
 
 # References
+

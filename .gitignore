@@ -10,6 +10,7 @@
 *.csv
 *.xlsx
 *.rds
+*.xls
 
 # Report outputs
 *.html
@@ -22,3 +23,6 @@ auth.yaml
 
 # macOS files
 .DS_Store
+
+# Extra files in my References/ directory
+References/

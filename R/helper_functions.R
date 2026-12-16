@@ -52,7 +52,7 @@ crude_map <- function(map_data, states, years_label) {
     geom_sf(aes(fill = `Crude Rate`), color = "white", linewidth = 0.2) +
     scale_fill_viridis_c(
       na.value = "gray", 
-      name = "Crude Rate\nof Overdose-\nRelated Death\n(per 100,000)",
+      name = "Crude Rate\nof Overdose-\nRelated Death \n(per 100,000)",
       limits = c(0, max_limit)
     ) +
     geom_sf(
@@ -61,7 +61,8 @@ crude_map <- function(map_data, states, years_label) {
       inherit.aes = F
     ) +
     theme_void() +
-    labs(title = paste("Overdose-Related Deaths by County between", years_label))
+    labs(title = paste("Overdose-Related Deaths by County between", years_label)) +
+    theme(plot.title = element_text(hjust = 0.5))
 }
 
 # Helper function that generates a figure of the model-predicted crude overdose 
@@ -79,7 +80,7 @@ pred_map <- function(pred_map_data, states, max_limit, years_label) {
     theme_void() +
     scale_fill_viridis_c(
       na.value = "gray", 
-      name = "Predicted \nCrude Rate",
+      name = "Model-Predicted \nCrude Rate\nof Overdose-\nRelated Death \n(per 100,000)",
       limits = c(0, max_limit)
     ) +
     labs(title = paste("Overdose-Related Deaths by County between", years_label))
@@ -96,7 +97,7 @@ summary_resid <- function(data) {
 
 
 # A helper function that generates a map of the model residuals by county
-resid_map <- function(data, states_data) {
+resid_map <- function(data, states_data, year_label) {
   data |> 
     mutate(model_resid = mean*100000 - Crude.Rate) |> 
     ggplot() + 
@@ -105,7 +106,7 @@ resid_map <- function(data, states_data) {
       low = "#0815A6", mid = "gray90", high = "#A61D08",
       midpoint = 0,
       na.value = "gray50",
-      name = "Model Residual"
+      name = "Model\nResidual "
     ) +
     geom_sf(
       data = states_data,
@@ -113,36 +114,50 @@ resid_map <- function(data, states_data) {
       inherit.aes = F
     ) +
     theme_void() +
-    labs(title = paste(
-      "Difference between model estimate and observed crude overdose rate, per 100,000"
-    ))
+    labs(title = year_label) +
+    theme(plot.title = element_text(hjust = 0.5))
 }
 
 # A helper function to plot the observed vs model predicted overdose rates with 
 # a y=x identity line
-obs_v_pred_fig <- function(data) {
-  data |> 
+obs_v_pred_fig <- function(primary_data, ref_data, year_label) {
+  
+  axis_max <- max(
+    primary_data$Crude.Rate, 
+    ref_data$Crude.Rate, 
+    primary_data$mean*100000,
+    ref_data$mean*100000,
+    na.rm = T)
+  
+  primary_data |> 
     ggplot(aes(x = Crude.Rate, y = mean*100000)) +
-    geom_point(alpha = 0.4, color = "dodgerblue") +
+    geom_point(alpha = 0.4, color = "#8736D6") +
     geom_abline(color = "gray25", linetype = "dashed") +
+    xlim(0, axis_max) +
+    ylim(0, axis_max) +
     theme_minimal() +
-    labs(x = "Observed Rate", y = "Model-Predicted Rate")
+    labs(
+      title = year_label,
+      x = "Observed Rate", y = "Model-Predicted Rate"
+    ) +
+    theme(plot.title = element_text(hjust = 0.5))
 }
 
 # A helper function to plot the model residual vs. log-population
-resid_v_pop_fig <- function(data) {
+resid_v_pop_fig <- function(data, year_label) {
   data |> 
     mutate(model_resid = mean*100000 - Crude.Rate) |> 
     ggplot(aes(x = log(Population), y = model_resid, color = mean*100000)) +
     geom_point(alpha = 0.4) +
     scale_color_viridis_c(
-      name = "Predicted \nCrude Rate", 
+      name = "Model-Predicted \nCrude Overdose \nRate per 100,000", 
       option = "plasma",
       direction = -1
     ) +
     geom_hline(yintercept = 0, color = "gray25", linetype = "dashed") +
     theme_minimal() +
-    labs(x = "Log(Population)", y = "Model Residual")
+    labs(title = year_label, x = "Log(Population)", y = "Model Residual") +
+    theme(plot.title = element_text(hjust = 0.5))
 }
 
 # Helper function to view the counties with the largest model residuals
