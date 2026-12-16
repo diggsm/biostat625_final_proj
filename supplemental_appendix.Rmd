@@ -1,5 +1,5 @@
 ---
-title: "Supplemental Appendix to: REPORT TITLE"
+title: "Supplemental Appendix to: Spatial Clustering of Overdose-Related Deaths in the U.S. Midwest: A Comparison of 2015-2019 and 2020-2024"
 output: 
   html_document:
     css: styles.css
@@ -76,7 +76,7 @@ toc-title: "Table of Contents"
 
 # Supplemental Figures
 
-## Supplemental Figure 1: Model Residuals
+## Supplemental Figure 1: Model Residuals by County
 
 ![FIGURE 1 CAPTION - darker gray is NA, define resid calc](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS1.png)
 
@@ -88,8 +88,3 @@ toc-title: "Table of Contents"
 ## Supplemental Figure 2: Model Residuals vs. Population
 
 ![FIGURE 1 CAPTION](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS3.png)
-
-
-
-
-

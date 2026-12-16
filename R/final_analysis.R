@@ -3,7 +3,7 @@
 # The final analysis script for my BIOSTAT 625 final project. This project 
 # explores whether there is geospatial clustering of drug overdose rates by
 # county, looking across two 5-year periods spanning the start of the COVID-19 
-# pandemic. 
+# pandemic.
 
 #### Setup ####
 
@@ -21,7 +21,7 @@ library(geostan)
 library(patchwork)
 library(kableExtra)
 
-
+# Path to data
 auth <- yaml::read_yaml(here("auth.yaml"))
 data_path <- auth$data_path
 

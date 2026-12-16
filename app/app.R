@@ -1,6 +1,6 @@
 # app.R
 #
-# A Shiny app to explore the results of our analysis.
+# A Shiny app to explore the results of this analysis.
 
 library(shiny)
 library(shinyWidgets)
@@ -12,6 +12,7 @@ library(tigris)
 # Auth
 auth <- yaml::read_yaml(here("auth.yaml"))
 data_path <- auth$data_path
+
 
 #### Read in data ####
 
@@ -45,7 +46,6 @@ mid_states24 <- states(cb = T, year = 2024) |>
 mid_states19 <- states(cb = T, year = 2019) |> 
   filter(NAME %in% unique(results$State))
 
-#### Spatial Analysis ####
 
 #### UI ####
 
@@ -73,7 +73,7 @@ ui <- page_fluid(
       
       conditionalPanel(
         "input.page === 'main_panel'",
-        # Years
+        # Input: Years
         radioButtons(
           "years", 
           label = "Time Frame",
@@ -124,6 +124,7 @@ ui <- page_fluid(
             card_header("Global Moran's I for Midwest Region:"),
             htmlOutput("results")
           ),
+          # Top 5 Counties Table
           card(
             card_header("Top 5 Counties by Crude Overdose Death Rate (per 100,000)"),
             tableOutput("tbl")
@@ -248,7 +249,7 @@ server <- function(input, output, session) {
     }
   })
   
-  # Top Counties
+  # Top 5 Counties
   tbl_data <- reactive({
     tbl_interim <- results_filtered() |> 
       as_tibble() |> 

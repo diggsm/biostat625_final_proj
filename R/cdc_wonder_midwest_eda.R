@@ -1,6 +1,6 @@
 # cdc_wonder_midwest_eda.R
 #
-# A script exploring CDC Wonder data on overdose-related deaths by county in the 
+# A script exploring CDC WONDER data on overdose-related deaths by county in the 
 # U.S. Midwest. Overdose-related deaths were identified using ICD-10 codes 
 # X40–X45 (Accidental), X60–X65 (Suicide), X85 (Homicide), and 
 # Y10–Y15 (Unknown). The datasets explored span 2015-2019 (pre-covid period), 

@@ -3,7 +3,7 @@
 # A script exploring data on overdose-related deaths by county in Michigan.
 # Overdose-related deaths were identified using ICD-10 codes X40–X45 
 # (Accidental), X60–X65 (Suicide), X85 (Homicide), and Y10–Y15 (Unknown). 
-# These data span 2018-2024.
+# Data were queried from CDC WONDER for the years 2018-2024.
 
 
 #### Setup ####
@@ -20,8 +20,8 @@ library(geostan)
 
 # i_am("cdc_wonder_eda.R")
 
-# Path to data in my Dropbox
-data_path <- yaml::read_yaml(here("auth.yaml"))
+# Path to data
+data_path <- yaml::read_yaml(here("auth.yaml"))$data_path
 
 
 #### Read and process data ####
