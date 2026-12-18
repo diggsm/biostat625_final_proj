@@ -27,6 +27,7 @@ data_path <- auth$data_path
 
 #### Read and process data ####
 
+# Source helper functions used in this project
 source(here("R/helper_functions.R"))
 
 # 2015-2019 CDC Wonder Data
@@ -43,7 +44,7 @@ cdc_data_20_24 <- read_xlsx(
 
 # Clean and process data
 # NOTE: 15_19 data has many crude rates suppressed as "Unreliable"
-#       Overriding this by manually re-calculating crude rate
+#       Overriding this by manually re-calculating the crude rate
 cdc_data_15_19 <- clean_cdc(cdc_data_15_19) |> 
   mutate(`Crude Rate` = round(Deaths/Population*100000, 1))
 cdc_data_20_24 <- clean_cdc(cdc_data_20_24)
@@ -86,7 +87,7 @@ midwest_acs_15_19 <- get_acs(
   geography = "county",
   variables = c(
     # Median income
-    med_income = "DP03_0062", # "B19013_001"
+    med_income = "DP03_0062", 
     # Percent below poverty line
     perc_pov = "DP03_0119P",
     # Percent unemployed
@@ -113,7 +114,7 @@ midwest_acs_20_24 <- get_acs(
   geography = "county",
   variables = c(
     # Median income
-    med_income = "DP03_0062", # "B19013_001"
+    med_income = "DP03_0062",
     # Percent below poverty line
     perc_pov = "DP03_0119P",
     # Percent unemployed
@@ -196,6 +197,7 @@ bind_rows(map_data_15_19, map_data_20_24, .id = "years") |>
   ggplot(aes(x = `Crude Rate`, fill = years)) +
   geom_histogram(position = "identity", alpha = 0.5) +
   theme_minimal() +
+  scale_fill_discrete(name = "Time Period") +
   labs(x = "Crude Overdose Rate per 100,000", y = "Count")
 
 # Histogram of overdose mortality rates pre-post COVID, by state
@@ -206,6 +208,7 @@ bind_rows(map_data_15_19, map_data_20_24, .id = "years") |>
   ggplot(aes(x = `Crude Rate`, fill = years)) +
   geom_histogram(position = "identity", alpha = 0.5) +
   facet_wrap(~State) +
+  scale_fill_discrete(name = "Time Period") +
   theme_minimal() +
   labs(x = "Crude Overdose Rate per 100,000", y = "Count")
 
@@ -355,7 +358,8 @@ pred_map_data_20_24 <- cbind(map_data_20_24, fitted(fit_20_24))
 
 ##### Predicted maps #####
 
-re_max_limit <- max(
+# Getting max limit for color scale across time periods
+max_limit <- max(
   c(
     pred_map_data_15_19$mean, 
     pred_map_data_20_24$mean
@@ -363,10 +367,10 @@ re_max_limit <- max(
 )
 
 pred_mapA <- pred_map(
-  pred_map_data_15_19, mid_states19, re_max_limit, "2015-2019"
+  pred_map_data_15_19, mid_states19, max_limit, "2015-2019"
 )
 pred_mapB <- pred_map(
-  pred_map_data_20_24, mid_states24, re_max_limit, "2020-2024"
+  pred_map_data_20_24, mid_states24, max_limit, "2020-2024"
 )
 
 (pred_mapA + pred_mapB) +
@@ -385,6 +389,7 @@ bind_rows(pred_map_data_15_19, pred_map_data_20_24, .id = "years") |>
   ggplot(aes(x = `Predicted Rate`, fill = years)) +
   geom_histogram(position = "identity", alpha = 0.5) +
   theme_minimal() +
+  scale_fill_discrete(name = "Time Period") +
   labs(x = "Predicted Overdose Rate per 100,000", y = "Count")
 
 # Histogram of overdose mortality rates pre-post COVID, by state
@@ -399,6 +404,7 @@ bind_rows(pred_map_data_15_19, pred_map_data_20_24, .id = "years") |>
   geom_histogram(position = "identity", alpha = 0.5) +
   facet_wrap(~State) +
   theme_minimal() +
+  scale_fill_discrete(name = "Time Period") +
   labs(x = "Predicted Overdose Rate per 100,000", y = "Count")
 
 # Summary of overdose mortality rates, overall
@@ -422,9 +428,9 @@ bind_rows(pred_map_data_15_19, pred_map_data_20_24, .id = "years") |>
   mutate(
     Difference = `Avg. Rate per 100,000: 2020-2024` - 
       `Avg. Rate per 100,000: 2015-2019`
-  ) |> 
+  ) # |> 
   # Format as kable for report
-  knitr::kable()
+  # knitr::kable()
 
 # Top 20 counties with highest mortality rates
 pred_map_data_15_19 |> 
@@ -625,12 +631,13 @@ lisaB <- lisa_map(results_20_24, mid_states24, "2020-2024")
 
 #### Predictive Model ####
 
-# Explore correlation of candidate predictor variables
+# Store variable names
 var_names = c(
   "Income Inequality Index", "Median Income", "% Living Alone",
   "% Below Poverty Line", "% Unemployed", "% Uninsured"
 )
 
+# Explore correlation of candidate predictor variables
 midwest_acs_15_19 |> 
   select(
     income_ineqE, perc_unins, med_incomeE, perc_povE, perc_unempE, perc_live_alone
@@ -664,8 +671,7 @@ midwest_acs_15_19 |>
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
   labs(x = NULL, y = NULL)
 
-# Try fitting a logistic regression model to predict LISA quadrant change
-
+# Fit a logistic regression model to predict LISA category change
 lr_data <- bind_rows(results_15_19, results_20_24, .id = "years") |> 
   st_drop_geometry() |> 
   mutate(years = case_when(
@@ -691,7 +697,7 @@ lr_data <- bind_rows(results_15_19, results_20_24, .id = "years") |>
         # Low-Low -> Low-High (hotter)
         # Low-High -> Low-Low (colder)
         # High-High -> Low-High (colder)
-        # High-Low -> Low-High (neutral?)
+        # High-Low -> Low-High (neutral)
 lr_data |> 
   select(lm_quad_15_19, lm_quad_20_24, any_shift) |> 
   table(useNA = "always")
@@ -704,8 +710,7 @@ lr_data |>
 
 lr_data <- lr_data |> 
   mutate(
-    # Track counties that experienced a shift colder/lower 
-    # (either themselves, or the region around them)
+    # Track counties that experienced a shift colder/hotter
     shift_type = case_when(
       (lm_quad_15_19 == "Low-High" & lm_quad_20_24 == "Low-Low") |
         (lm_quad_15_19 == "High-High" & lm_quad_20_24 == "Low-High") ~ "colder",
@@ -729,7 +734,9 @@ table(lr_data$shift_type)
 # Prep data
 lr_data <- lr_data |> 
   mutate(
+    # Rescale income inequalty to a percent
     income_ineqE_15_19 = income_ineqE_15_19*100,
+    # Rescale population to the 10,000s
     Population_15_19 = Population_15_19/10000
   )
 
@@ -757,18 +764,6 @@ tbl_regression(
 ) |> 
   as_kable(format = "markdown")
 
-# Coefficients
-summary(model_cold)$coefficients
-
-# Income inequality index per +0.01
-(coef(model_cold)[2]) |> exp()
-
-# % unemployed change per +1% point
-coef(model_cold)[5] |> exp()
-
-# Population change per +10,000
-(coef(model_cold)[7]*10000) |> exp()
-
 # Hot shift model
 model_hot <- glm(
   shift_hot ~ income_ineqE_15_19 + 
@@ -794,11 +789,6 @@ tbl_regression(
 ) |> 
   as_kable(format = "markdown")
 
-# Model coefficients
-summary(model_hot)$coefficients
-
-# % unemployed change per +1% point
-coef(model_hot)[5] |> exp()
 
 #### Save Results ####
 

@@ -1,6 +1,8 @@
 # app.R
 #
-# A Shiny app to explore the results of this analysis.
+# A Shiny app to explore the results of this analysis. NOTE: Before running this
+# app, please source the final_analysis.R script to generate and save your
+# analysis results.
 
 library(shiny)
 library(shinyWidgets)
@@ -126,7 +128,9 @@ ui <- page_fluid(
           ),
           # Top 5 Counties Table
           card(
-            card_header("Top 5 Counties by Crude Overdose Death Rate (per 100,000)"),
+            card_header(
+              "Top 5 Counties by Crude Overdose Death Rate (per 100,000)"
+            ),
             tableOutput("tbl")
           )
         )
@@ -191,14 +195,20 @@ server <- function(input, output, session) {
       mutate(metric = metric_data()) |> 
       filter(State %in% states_selected()) |> 
       ggplot() +
-      geom_sf(aes(fill = metric), color = "white", size = 0.2, show.legend = T) +
+      geom_sf(
+        aes(fill = metric), color = "white", size = 0.2, show.legend = T
+      ) +
       geom_sf(
         data = mid_states_filtered(),
         fill = NA, color = "white", linewidth = 0.7,
         inherit.aes = F
       ) +
       theme_void() +
-      labs(title = paste("Overdose-Related Deaths by County between", years_selected()))
+      labs(
+        title = paste(
+          "Overdose-Related Deaths by County between", 
+          years_selected())
+      )
     
     if (input$metric == "Observed Data") {
       p <- p +

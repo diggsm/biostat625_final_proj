@@ -9,9 +9,9 @@ date: "`r Sys.Date()`"
 toc-title: "Table of Contents"
 ---
 
-# Supplemental Tables
+## Supplemental Tables
 
-## Supplemental Table 1: Observed Crude Overdose Mortality Rates per 100,000 by State
+### Supplemental Table 1: Observed Crude Overdose Mortality Rates per 100,000 by State
 
 |State        | Avg. Rate per 100,000: 2015-2019| Avg. Rate per 100,000: 2020-2024| Difference|
 |:------------|--------------------------------:|--------------------------------:|----------:|
@@ -29,7 +29,7 @@ toc-title: "Table of Contents"
 |Nebraska     |                             2.17|                             3.68|       1.51|
 
 
-## Supplemental Table 2: Model-Predicted Crude Overdose Mortality Rates per 100,000 by State
+### Supplemental Table 2: Model-Predicted Crude Overdose Mortality Rates per 100,000 by State
 
 |State        | Avg. Rate per 100,000: 2015-2019| Avg. Rate per 100,000: 2020-2024| Difference|
 |:------------|--------------------------------:|--------------------------------:|----------:|
@@ -47,7 +47,7 @@ toc-title: "Table of Contents"
 |Nebraska     |                             5.96|                             8.15|       2.19|
 
 
-## Supplemental Table 3: Model Residuals by State
+### Supplemental Table 3: Model Residuals by State
 
 |State        |Median (Q1, Q3): 2015-2019 |State        |Median (Q1, Q3): 2020-2024 |
 |:------------|:--------------------------|:------------|:--------------------------|
@@ -64,7 +64,7 @@ toc-title: "Table of Contents"
 |Missouri     |-0.39 (-1.07, 0.2)         |Missouri     |-0.16 (-0.98, 0.31)        |
 |Iowa         |-0.43 (-0.91, -0.05)       |Iowa         |-0.61 (-2.03, -0.02)       |
 
-## Supplemental Table 4: LISA Category Shifts between 2015-2019 (Rows) and 2020-2024 (Columns)
+### Supplemental Table 4: LISA Category Shifts between 2015-2019 (Rows) and 2020-2024 (Columns)
 
 |                    | High-High| Low-Low| High-Low| Low-High| Non-significant|
 |:-------------------|---------:|-------:|--------:|--------:|---------------:|
@@ -74,17 +74,18 @@ toc-title: "Table of Contents"
 |**Low-High**        |         0|      49|        0|        2|              12|
 |**Non-significant** |        22|      25|        0|        3|             725|
 
-# Supplemental Figures
+## Supplemental Figures
 
-## Supplemental Figure 1: Model Residuals by County
+### Supplemental Figure 1: Model Residuals by County
 
-![FIGURE 1 CAPTION - darker gray is NA, define resid calc](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS1.png)
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS1.png)
+Model residuals were calculated as (model-predicted overdose rate) - (observed overdose rate). Counties with suppressed data are shaded in darker gray.
 
+### Supplemental Figure 2: Observed vs. Model-Predicted Crude Overdose Rates per 100,000
 
-## Supplemental Figure 2: Observed vs. Model-Predicted Crude Overdose Rates per 100,000
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS2.png)
 
-![FIGURE 1 CAPTION](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS2.png)
+### Supplemental Figure 2: Model Residuals vs. Population
 
-## Supplemental Figure 2: Model Residuals vs. Population
-
-![FIGURE 1 CAPTION](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS3.png)
+![](/Users/marissadiggs/Desktop/BIOSTAT 625/Final Project/figs/figS3.png)
+Model residuals were calculated as (model-predicted overdose rate) - (observed overdose rate).
